@@ -106,14 +106,14 @@ do {
     }
 
     # Summary
-	Write-Host ""
+    Write-Host ""
     Write-Host "SUMMARY:" -ForegroundColor Blue
     Write-Host "SOURCE: ${device}:`\"
     Write-Host "MASTER: ${master}:`\"
     Write-Host "SLAVE:  ${slave}:`\"
     Write-Host "User: ${name}"
     Write-Host "Device Type: ${deviceType}"
-	Write-Host "Date: ${date}"
+    Write-Host "Date: ${date}"
 
     $confirm = (Read-Host "Proceed? (Y/N)").ToUpper()
 } while ($confirm -ne 'Y')
@@ -128,7 +128,7 @@ Write-Host "[$(Get-CurrentDateTime)] SCRIPT: START" -ForegroundColor Blue
 
 if ($operationMode -eq 'ALL') {
 	# Move MP4 files
-	$deviceRoot = "${device}:\$deviceType-$name"
+	$deviceRoot = "${device}:\$name-$deviceType"
 	if (-not (Test-Path $deviceRoot)) { New-Item -ItemType Directory -Path $deviceRoot | Out-Null }
 	try {
 		Get-ChildItem -Path "${device}:\" -Filter *.MP4 -Recurse -ErrorAction Stop | Move-Item -Destination $deviceRoot -Force
@@ -142,7 +142,7 @@ if ($operationMode -eq 'ALL') {
 
 	# If Reflex, move JPG and ARW
 	if ($deviceType -eq "REFLEX") {
-		$photoRoot = "${device}:\$deviceType-$name\Photo"
+		$photoRoot = "${device}:\$name-$deviceType\Photo"
 		if (-not (Test-Path $photoRoot)) { New-Item -ItemType Directory -Path $photoRoot | Out-Null }
 		try {
 			# Trova file con estensione .jpg o .arw e li sposta
@@ -168,7 +168,7 @@ if ($operationMode -eq 'ALL') {
 		"/Close"
 	) -Wait
 
-	$masterRoot = "${master}:\Video\$date\$deviceType-$name"
+	$masterRoot = "${master}:\Video\$date\$name-$deviceType"
 	$compareResult = Compare-FolderFiles $deviceRoot $masterRoot
 
 	if ($compareResult -eq 0) {
@@ -205,7 +205,7 @@ if ($operationMode -eq 'ALL') {
 }
 
 # SYNC to SLAVE
-$masterRoot = "${master}:\Video\$date\$deviceType-$name"
+$masterRoot = "${master}:\Video\$date\$name-$deviceType"
 $slaveRoot = "${slave}:\Video\$date"
 if (-not (Test-Path $slaveRoot)) { New-Item -ItemType Directory -Path $slaveRoot -Force | Out-Null }
 
@@ -213,11 +213,11 @@ Start-Process -NoNewWindow -FilePath "C:\Program Files\TeraCopy\TeraCopy.exe" -A
     "Copy",
     "${masterRoot}",
     "${slaveRoot}",
-#	"/SkipAll",
-	"/Close"
+#   "/SkipAll",
+    "/Close"
 ) -Wait
 
-$slaveRoot = "${slave}:\Video\$date\$deviceType-$name"
+$slaveRoot = "${slave}:\Video\$date\$name-$deviceType"
 $compareResult = Compare-FolderFiles $masterRoot $slaveRoot
 
 if ($compareResult -eq 0) {
@@ -236,7 +236,7 @@ $diffDate = $endDate - $startDate
 $hours = [math]::Floor($diffDate.TotalHours)
 $minutes = $diffDate.Minutes
 
-Write-Host "[$(Get-CurrentDateTime)] SCRIPT: COMPLETED for $deviceType-$name in $hours hour(s) and $minutes minute(s)" -ForegroundColor Blue
+Write-Host "[$(Get-CurrentDateTime)] SCRIPT: COMPLETED for $name-$deviceType in $hours hour(s) and $minutes minute(s)" -ForegroundColor Blue
 Write-Host ""
 Read-Host "Press ENTER to continue..."
 Write-Host ""
