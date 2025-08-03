@@ -72,8 +72,8 @@ function Prompt-Input($message, $uppercase = $false) {
 
 function Beep($count = 1, $duration = 500) {
     for ($i = 0; $i -lt $count; $i++) {
-			[console]::beep(1000, $duration * 2)
 		if ($i -eq 2) {
+			[console]::beep(1000, $duration * 2)
 		}
 		else {
 			[console]::beep(1000, $duration)
@@ -106,7 +106,7 @@ do {
     }
 
     # Summary
-    Write-Host ""
+	Write-Host ""
     Write-Host "SUMMARY:" -ForegroundColor Blue
     Write-Host "SOURCE: ${device}:`\"
     Write-Host "MASTER: ${master}:`\"
@@ -165,6 +165,7 @@ if ($operationMode -eq 'ALL') {
 		"${deviceRoot}",
 		"${destinationRoot}",
 	#	"/SkipAll",
+	    "/OverwriteDiffSize",
 		"/Close"
 	) -Wait
 
@@ -214,6 +215,7 @@ Start-Process -NoNewWindow -FilePath "C:\Program Files\TeraCopy\TeraCopy.exe" -A
     "${masterRoot}",
     "${slaveRoot}",
 #   "/SkipAll",
+	"/OverwriteDiffSize",
     "/Close"
 ) -Wait
 
